@@ -130,25 +130,41 @@
       const quoteEl = document.getElementById("quote");
       const authorEl = document.getElementById("author");
       const statusEl = document.getElementById("status");
+      const MAX_LENGTH = 60;
+      const MAX_ATTEMPTS = 30;
 
       try {
-        const response = await fetch("https://dummyjson.com/quotes/random", {
-          cache: "no-store"
-        });
-        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        let acceptedQuote = null;
 
-        const data = await response.json();
-        if (!data?.quote || !data?.author) {
-          throw new Error("Unexpected API response");
+        for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
+          const response = await fetch("https://dummyjson.com/quotes/random", {
+            cache: "no-store"
+          });
+          if (!response.ok) throw new Error(`HTTP ${response.status}`);
+
+          const data = await response.json();
+          if (!data?.quote || !data?.author) {
+            throw new Error("Unexpected API response");
+          }
+
+          // Count every character, including spaces.
+          if (data.quote.length <= MAX_LENGTH) {
+            acceptedQuote = data;
+            break;
+          }
         }
 
-        quoteEl.textContent = data.quote;
-        authorEl.textContent = `— ${data.author}`;
+        if (!acceptedQuote) {
+          throw new Error(`No quote under ${MAX_LENGTH} characters after ${MAX_ATTEMPTS} attempts`);
+        }
+
+        quoteEl.textContent = acceptedQuote.quote;
+        authorEl.textContent = `— ${acceptedQuote.author}`;
         statusEl.textContent = "";
       } catch (error) {
-        quoteEl.textContent = "Your quote is waiting.";
+        quoteEl.textContent = "A little thought for today.";
         authorEl.textContent = "— quote unavailable";
-        statusEl.textContent = "Could not fetch a quote. Please check your connection.";
+        statusEl.textContent = "Could not find a short quote. Please try again later.";
         console.error("Quote fetch failed:", error);
       }
     }
