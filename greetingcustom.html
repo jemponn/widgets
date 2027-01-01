@@ -17,12 +17,12 @@
       background: #171717;
       color: #f7f7f7;
       font-family: "DM Sans", sans-serif;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 48px 7.5vw;
+      display: block;
+      padding: 22vh 7.5vw 56px;
+      overflow-x: hidden;
+      overflow-y: auto;
     }
-    main { width: min(100%, 720px); transform: translateY(-1px); }
+    main { width: min(100%, 720px); margin: 0 auto; }
     .date {
       color: #aaa;
       font-size: clamp(18px, 3.3vw, 27px);
@@ -47,7 +47,14 @@
       margin-left: 4px;
       margin-bottom: 10px;
     }
-    .quote-wrap { position: relative; padding: 0 4px; }
+    .quote-wrap {
+      position: relative;
+      padding: 0 4px;
+      width: 100%;
+      height: auto;
+      min-height: 0;
+      overflow: visible;
+    }
     .quote-mark {
       position: absolute;
       font-family: Georgia, serif;
@@ -56,15 +63,27 @@
       font-weight: bold;
     }
     .quote-mark.open { top: -13px; left: 4px; }
-    .quote-mark.close { right: 2px; bottom: -17px; }
+    .quote-mark.close {
+      position: static;
+      display: block;
+      text-align: right;
+      font-size: 42px;
+      line-height: .7;
+      margin: 10px 5px 0 0;
+    }
     blockquote {
       margin: 0;
       padding: 0 36px 0 55px;
-      font-size: clamp(25px, 5.2vw, 38px);
-      line-height: 1.25;
-      letter-spacing: -0.8px;
+      font-size: 30px;
+      line-height: 1.3;
+      letter-spacing: -0.55px;
       font-weight: 800;
-      overflow-wrap: anywhere;
+      overflow-wrap: break-word;
+      word-break: normal;
+      white-space: normal;
+      height: auto;
+      max-height: none;
+      overflow: visible;
     }
     .author {
       margin: 27px 0 0 25px;
@@ -81,9 +100,10 @@
     .credit a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
     .status { color: #999; font-size: 13px; margin: 18px 0 0 25px; }
     @media (max-width: 480px) {
-      body { padding: 34px 7.5vw; }
+      body { padding: 22vh 7.5vw 48px; }
       .greeting { margin-bottom: 38px; }
-      blockquote { font-size: clamp(24px, 6vw, 30px); letter-spacing: -0.5px; padding-left: 44px; padding-right: 28px; }
+      blockquote { font-size: 27px; line-height: 1.3; letter-spacing: -0.4px; padding-left: 44px; padding-right: 28px; }
+      .quote-mark.close { font-size: 36px; margin-top: 9px; }
     }
   </style>
 </head>
@@ -130,45 +150,28 @@
       const quoteEl = document.getElementById("quote");
       const authorEl = document.getElementById("author");
       const statusEl = document.getElementById("status");
-      const MAX_LENGTH = 60;
-      const MAX_ATTEMPTS = 30;
 
       try {
-        let acceptedQuote = null;
+        const response = await fetch("https://dummyjson.com/quotes/random", {
+          cache: "no-store"
+        });
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
 
-        for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
-          const response = await fetch("https://dummyjson.com/quotes/random", {
-            cache: "no-store"
-          });
-          if (!response.ok) throw new Error(`HTTP ${response.status}`);
-
-          const data = await response.json();
-          if (!data?.quote || !data?.author) {
-            throw new Error("Unexpected API response");
-          }
-
-          // Count every character, including spaces.
-          if (data.quote.length <= MAX_LENGTH) {
-            acceptedQuote = data;
-            break;
-          }
+        const data = await response.json();
+        if (!data?.quote || !data?.author) {
+          throw new Error("Unexpected API response");
         }
 
-        if (!acceptedQuote) {
-          throw new Error(`No quote under ${MAX_LENGTH} characters after ${MAX_ATTEMPTS} attempts`);
-        }
-
-        quoteEl.textContent = acceptedQuote.quote;
-        authorEl.textContent = `— ${acceptedQuote.author}`;
+        quoteEl.textContent = data.quote;
+        authorEl.textContent = `— ${data.author}`;
         statusEl.textContent = "";
       } catch (error) {
         quoteEl.textContent = "A little thought for today.";
         authorEl.textContent = "— quote unavailable";
-        statusEl.textContent = "Could not find a short quote. Please try again later.";
+        statusEl.textContent = "Could not fetch a quote. Please check your connection.";
         console.error("Quote fetch failed:", error);
       }
     }
-
     updateDateAndGreeting();
     fetchDailyQuote();
   </script>
