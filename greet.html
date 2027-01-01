@@ -1,121 +1,160 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <!-- Metadata for proper character encoding and responsive scaling on mobile/desktop embeds -->
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Notion Adaptive Greeting</title>
+  <meta name="theme-color" content="#171717" />
+  <title>Daily — Home</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
-    /* Reset default browser spacing for a seamless Notion embed */
-    * {
+    :root { color-scheme: dark; }
+    * { box-sizing: border-box; }
+    body {
       margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-    }
-
-    /* Default styling matching Notion Dark Mode */
-    html, body {
-      background-color: #191919; /* Notion default dark mode background */
-      color: #ffffff;
-      font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, "Apple Color Emoji", Arial, sans-serif;
+      min-height: 100svh;
+      background: #171717;
+      color: #f7f7f7;
+      font-family: "DM Sans", sans-serif;
       display: flex;
-      align-items: center; /* Vertically center inside the embed frame */
-      min-height: 100vh;
-      width: 100%;
-      padding: 4px 2px;
-      overflow: hidden; /* Prevent scrollbars inside small Notion embeds */
-      -webkit-font-smoothing: antialiased;
+      align-items: center;
+      justify-content: center;
+      padding: 48px 7.5vw;
     }
-
-    /* Automatic Light Mode adaptation matching Notion Light Mode */
-    @media (prefers-color-scheme: light) {
-      html, body {
-        background-color: #ffffff;
-        color: #37352f;
-      }
-      .date-line {
-        color: #787774;
-      }
-      .greeting-line {
-        color: #37352f;
-      }
+    main { width: min(100%, 720px); transform: translateY(-1px); }
+    .date {
+      color: #aaa;
+      font-size: clamp(18px, 3.3vw, 27px);
+      font-weight: 300;
+      letter-spacing: -0.7px;
+      margin-bottom: 14px;
     }
-
-    /* Container stacking the date and greeting vertically */
-    .greeting-box {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-      line-height: 1.3;
-      text-align: left;
-      width: 100%;
+    .greeting {
+      margin: 0 0 44px;
+      font-size: clamp(27px, 5vw, 42px);
+      line-height: 1.12;
+      letter-spacing: -1.4px;
+      font-weight: 800;
     }
-
-    /* Top line: subtle lowercase date */
-    .date-line {
-      font-size: 14px;
-      font-weight: 400;
-      color: #9b9b9b;
-      letter-spacing: 0.01em;
+    .tag {
+      display: inline-block;
+      background: #f5f5f5;
+      color: #111;
+      font-size: clamp(17px, 3.3vw, 27px);
+      font-weight: 700;
+      padding: 2px 17px 4px;
+      margin-left: 4px;
+      margin-bottom: 10px;
     }
-
-    /* Bottom line: semibold adaptive greeting */
-    .greeting-line {
-      font-size: 20px;
-      font-weight: 600;
-      color: rgba(255, 255, 255, 0.9);
+    .quote-wrap { position: relative; padding: 0 4px; }
+    .quote-mark {
+      position: absolute;
+      font-family: Georgia, serif;
+      font-size: clamp(54px, 9vw, 82px);
+      line-height: 1;
+      font-weight: bold;
+    }
+    .quote-mark.open { top: -13px; left: 4px; }
+    .quote-mark.close { right: 2px; bottom: -17px; }
+    blockquote {
+      margin: 0;
+      padding: 0 36px 0 55px;
+      font-size: clamp(25px, 5.2vw, 38px);
+      line-height: 1.25;
+      letter-spacing: -0.8px;
+      font-weight: 800;
+      overflow-wrap: anywhere;
+    }
+    .author {
+      margin: 27px 0 0 25px;
+      color: #aaa;
+      font-size: clamp(19px, 3.5vw, 28px);
+      font-weight: 300;
+      letter-spacing: -.4px;
+    }
+    .credit {
+      margin: 28px 0 0 25px;
+      color: #777;
+      font-size: 11px;
+    }
+    .credit a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+    .status { color: #999; font-size: 13px; margin: 18px 0 0 25px; }
+    @media (max-width: 480px) {
+      body { padding: 34px 7.5vw; }
+      .greeting { margin-bottom: 38px; }
+      blockquote { font-size: clamp(24px, 6vw, 30px); letter-spacing: -0.5px; padding-left: 44px; padding-right: 28px; }
     }
   </style>
 </head>
 <body>
-  <!-- Main greeting container -->
-  <div class="greeting-box" role="region" aria-label="Daily Greeting">
-    <div id="date" class="date-line"></div>
-    <div id="greeting" class="greeting-line"></div>
-  </div>
+  <main>
+    <div class="date" id="date">loading date...</div>
+    <h1 class="greeting" id="greeting">good afternoon, geo.</h1>
+
+    <div class="tag">quote of the moment</div>
+    <section class="quote-wrap" aria-live="polite">
+      <span class="quote-mark open">”</span>
+      <blockquote id="quote">Loading</blockquote>
+      <span class="quote-mark close">”</span>
+    </section>
+    <p class="author" id="author">— fetching quote</p>
+    <p class="credit">Quotes provided by <a href="https://dummyjson.com/docs/quotes" target="_blank" rel="noopener">DummyJSON</a></p>
+    <p class="status" id="status"></p>
+  </main>
 
   <script>
-    /**
-     * Updates both the date string and the time-based greeting message.
-     * Wrapped in try/catch for safety against unexpected environment restrictions.
-     */
-    function updateGreeting() {
+    // Change this to the name you want displayed.
+    const displayName = "geo";
+
+    function updateDateAndGreeting() {
+      const now = new Date();
+      const dateText = new Intl.DateTimeFormat("en-US", {
+        weekday: "long", month: "long", day: "numeric", year: "numeric"
+      }).format(now);
+      document.getElementById("date").textContent = dateText;
+
+      const hour = now.getHours();
+      let greeting = "good evening";
+      if (hour >= 5 && hour < 11) greeting = "good morning";
+      else if (hour >= 11 && hour < 15) greeting = "good noon";
+      else if (hour >= 15 && hour < 18) greeting = "good afternoon";
+      else if (hour >= 18 && hour < 22) greeting = "good evening";
+      else greeting = "good night";
+
+      document.getElementById("greeting").textContent =
+        `${greeting}, ${displayName}.`;
+    }
+
+    async function fetchDailyQuote() {
+      const quoteEl = document.getElementById("quote");
+      const authorEl = document.getElementById("author");
+      const statusEl = document.getElementById("status");
+
       try {
-        const now = new Date();
+        const response = await fetch("https://dummyjson.com/quotes/random", {
+          cache: "no-store"
+        });
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
 
-        // Format date parts into lowercase: "friday, january 1 2027"
-        const weekday = now.toLocaleDateString('en-US', { weekday: 'long' }).toLowerCase();
-        const month = now.toLocaleDateString('en-US', { month: 'long' }).toLowerCase();
-        const day = now.getDate();
-        const year = now.getFullYear();
-
-        const dateEl = document.getElementById('date');
-        const greetingEl = document.getElementById('greeting');
-
-        if (dateEl) {
-          dateEl.textContent = `${weekday}, ${month} ${day} ${year}`;
+        const data = await response.json();
+        if (!data?.quote || !data?.author) {
+          throw new Error("Unexpected API response");
         }
 
-        // Determine greeting based on the current hour (24-hour format)
-        const hr = now.getHours();
-        let greetText = 'good evening, geo';
-        if (hr < 12) {
-          greetText = 'good morning, geo';
-        } else if (hr < 18) {
-          greetText = 'good afternoon, geo';
-        }
-
-        if (greetingEl) {
-          greetingEl.textContent = greetText;
-        }
+        quoteEl.textContent = data.quote;
+        authorEl.textContent = `— ${data.author}`;
+        statusEl.textContent = "";
       } catch (error) {
-        console.error('Failed to update greeting:', error);
+        quoteEl.textContent = "Your quote is waiting.";
+        authorEl.textContent = "— quote unavailable";
+        statusEl.textContent = "Could not fetch a quote. Please check your connection.";
+        console.error("Quote fetch failed:", error);
       }
     }
 
-    // Initialize immediately on load and refresh every 60 seconds
-    updateGreeting();
-    setInterval(updateGreeting, 60000);
+    updateDateAndGreeting();
+    fetchDailyQuote();
   </script>
 </body>
 </html>
