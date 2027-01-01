@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- Metadata for proper character encoding and responsive scaling on mobile/desktop embeds -->
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Notion Adaptive Greeting</title>
+  <style>
+    /* Reset default browser spacing for a seamless Notion embed */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    /* Default styling matching Notion Dark Mode */
+    html, body {
+      background-color: #191919; /* Notion default dark mode background */
+      color: #ffffff;
+      font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, "Apple Color Emoji", Arial, sans-serif;
+      display: flex;
+      align-items: center; /* Vertically center inside the embed frame */
+      min-height: 100vh;
+      width: 100%;
+      padding: 4px 2px;
+      overflow: hidden; /* Prevent scrollbars inside small Notion embeds */
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Automatic Light Mode adaptation matching Notion Light Mode */
+    @media (prefers-color-scheme: light) {
+      html, body {
+        background-color: #ffffff;
+        color: #37352f;
+      }
+      .date-line {
+        color: #787774;
+      }
+      .greeting-line {
+        color: #37352f;
+      }
+    }
+
+    /* Container stacking the date and greeting vertically */
+    .greeting-box {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      line-height: 1.3;
+      text-align: left;
+      width: 100%;
+    }
+
+    /* Top line: subtle lowercase date */
+    .date-line {
+      font-size: 14px;
+      font-weight: 400;
+      color: #9b9b9b;
+      letter-spacing: 0.01em;
+    }
+
+    /* Bottom line: semibold adaptive greeting */
+    .greeting-line {
+      font-size: 20px;
+      font-weight: 600;
+      color: rgba(255, 255, 255, 0.9);
+    }
+  </style>
+</head>
+<body>
+  <!-- Main greeting container -->
+  <div class="greeting-box" role="region" aria-label="Daily Greeting">
+    <div id="date" class="date-line"></div>
+    <div id="greeting" class="greeting-line"></div>
+  </div>
+
+  <script>
+    /**
+     * Updates both the date string and the time-based greeting message.
+     * Wrapped in try/catch for safety against unexpected environment restrictions.
+     */
+    function updateGreeting() {
+      try {
+        const now = new Date();
+
+        // Format date parts into lowercase: "friday, january 1 2027"
+        const weekday = now.toLocaleDateString('en-US', { weekday: 'long' }).toLowerCase();
+        const month = now.toLocaleDateString('en-US', { month: 'long' }).toLowerCase();
+        const day = now.getDate();
+        const year = now.getFullYear();
+
+        const dateEl = document.getElementById('date');
+        const greetingEl = document.getElementById('greeting');
+
+        if (dateEl) {
+          dateEl.textContent = `${weekday}, ${month} ${day} ${year}`;
+        }
+
+        // Determine greeting based on the current hour (24-hour format)
+        const hr = now.getHours();
+        let greetText = 'good evening, geo';
+        if (hr < 12) {
+          greetText = 'good morning, geo';
+        } else if (hr < 18) {
+          greetText = 'good afternoon, geo';
+        }
+
+        if (greetingEl) {
+          greetingEl.textContent = greetText;
+        }
+      } catch (error) {
+        console.error('Failed to update greeting:', error);
+      }
+    }
+
+    // Initialize immediately on load and refresh every 60 seconds
+    updateGreeting();
+    setInterval(updateGreeting, 60000);
+  </script>
+</body>
+</html>
