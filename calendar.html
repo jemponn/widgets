@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Calendar</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box;margin:0;padding:0}
+body{min-height:100vh;display:grid;place-items:center;padding:12px;background:#191919;color:#e4e4e4;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display",Inter,sans-serif;font-variant-numeric:tabular-nums;-webkit-tap-highlight-color:transparent}
+main{width:100%;max-width:460px}
+header{display:flex;justify-content:center;align-items:center;gap:8px;margin-bottom:12px}
+h1{font-size:clamp(17px,5vw,22px);min-width:9.5em;text-align:center;cursor:pointer}
+button{font:inherit;color:inherit;border:0;cursor:pointer}
+header button{width:38px;height:38px;font-size:26px;border-radius:50%;background:rgba(255,255,255,.06);box-shadow:inset 1px 1px 1px -.5px rgba(255,255,255,.6),inset -1px -1px 1px -.5px rgba(255,255,255,.35);transition:transform .45s cubic-bezier(.3,2,.5,1)}
+header button:active{transform:scale(1.2)}
+.wrap{position:relative}
+.grid{display:grid;grid-template-columns:repeat(7,1fr);justify-items:center;row-gap:6px}
+.grid>*{display:grid;place-items:center;width:38px;height:38px;background:none;font-size:clamp(14px,4.5vw,18px)}
+.dow,.weekend{color:#aaa}
+.other{color:#777}
+.today{color:#fff;font-weight:700}
+#lens{position:absolute;left:0;top:0;width:52px;height:52px;border-radius:50%;pointer-events:none;background:radial-gradient(circle,rgba(255,255,255,.06) 45%,rgba(255,255,255,.22));-webkit-backdrop-filter:blur(1px) saturate(180%);backdrop-filter:blur(1px) saturate(180%);box-shadow:inset 1.5px 1.5px 1px -.5px rgba(255,255,255,.85),inset -1.5px -1.5px 1px -.5px rgba(255,255,255,.55),inset 0 0 10px rgba(255,255,255,.2),0 6px 16px rgba(0,0,0,.45);transition:translate .55s cubic-bezier(.3,1.5,.5,1),scale .45s ease,opacity .45s ease}
+#lens.hide{opacity:0;scale:.6}
+#lens.refract{backdrop-filter:url(#glass) saturate(180%)}
+#lens.moving{scale:1.25 1.05}
+.in{animation:in .45s cubic-bezier(.2,.8,.2,1)}
+@keyframes in{from{opacity:0;filter:blur(8px);transform:translateX(var(--from,0))}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+#picker{position:absolute;inset:0;display:flex;justify-content:center;align-items:center;visibility:hidden;opacity:0;scale:.94;transition:.3s}
+.open #picker{visibility:visible;opacity:1;scale:1}
+.open #grid,.open #lens{visibility:hidden;opacity:0}
+#band{position:absolute;left:8%;right:8%;top:calc(50% - 22px);height:44px;content:"";position:absolute;left:8%;right:8%;top:calc(50% - 17px);height:34px;border-radius:10px;background:rgba(255,255,255,.1)}
+.col{position:relative;height:238px;width:42%;overflow-y:scroll;touch-action:none;user-select:none;scrollbar-width:none;padding:102px 0;-webkit-mask-image:linear-gradient(transparent,#000 40%,#000 60%,transparent);mask-image:linear-gradient(transparent,#000 40%,#000 60%,transparent)}
+.col::-webkit-scrollbar{display:none}
+.col div{height:34px;line-height:34px;text-align:center;font-size:19px;scroll-snap-align:center;cursor:pointer}
+.col::after{content:"";display:block;height:102px}
+.col{padding-bottom:0}
+#picker{scale:.96;filter:blur(10px);transition:opacity .55s ease,filter .55s ease,scale .55s ease,visibility .55s}
+.open #picker{filter:blur(0)}
+#grid{transition:opacity .55s ease,filter .55s ease,visibility .55s}
+#lens{transition:translate .55s cubic-bezier(.3,1.5,.5,1),scale .45s ease,opacity .55s ease,visibility .55s}
+.open #grid{filter:blur(10px)}
+#band{position:absolute;left:8%;right:8%;top:calc(50% - 22px);height:44px;z-index:1;pointer-events:none;border-radius:22px;background:linear-gradient(135deg,rgba(255,255,255,.16),rgba(255,255,255,.04) 45%,rgba(255,255,255,.12));-webkit-backdrop-filter:saturate(180%) brightness(1.2);backdrop-filter:saturate(180%) brightness(1.2);box-shadow:inset 1.5px 1.5px 1px -.5px rgba(255,255,255,.7),inset -1.5px -1.5px 1px -.5px rgba(255,255,255,.4),inset 0 0 10px rgba(255,255,255,.12),0 6px 16px rgba(0,0,0,.4)}
+.col{-webkit-mask-image:linear-gradient(transparent,#000 30%,#000 70%,transparent);mask-image:linear-gradient(transparent,#000 30%,#000 70%,transparent)}
+.col div{position:relative}
+.col div.now{font-weight:700}
+.col div.now::after{content:"";position:absolute;width:6px;height:6px;border-radius:50%;background:#fff;top:14px;left:calc(50% + 32px);box-shadow:0 0 8px #fff}
+#picker::before{display:none}
+#band{border-radius:22px;pointer-events:none}
+#band.refract{-webkit-backdrop-filter:url(#bandGlass) saturate(180%) brightness(1.15);backdrop-filter:url(#bandGlass) saturate(180%) brightness(1.15)}
+.ghost{position:absolute;inset:0;pointer-events:none}
+.open .ghost{display:none}
+</style>
+</head>
+<body>
+<svg id="defs" width="0" height="0" style="position:absolute"></svg>
+<main>
+  <header>
+    <button id="prev" aria-label="Previous month">‹</button>
+    <h1 id="title" title="Tap to choose month and year"></h1>
+    <button id="next" aria-label="Next month">›</button>
+  </header>
+  <div class="wrap"><div class="grid" id="grid"></div><div id="lens" class="hide"></div><div id="picker"><div class="col" id="months"></div><div class="col" id="years"></div><div id="band"></div></div></div>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const grid = $('grid'), lens = $('lens');
+let view;
+
+// Refraction with colour fringing: flat centre, light bends in the curved rim
+function makeGlass(id, w, h, bezel, scale, mag = 0) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  const ctx = c.getContext('2d'), img = ctx.createImageData(w, h), R = h / 2;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const px = x + .5, py = y + .5;
+    const dx = px - Math.max(R, Math.min(w - R, px)), dy = py - R;
+    const len = Math.hypot(dx, dy) || 1, depth = R - len;
+    const t = Math.max(0, Math.min(1, depth / bezel));   // 0 at rim, 1 where glass is flat
+    const u = 1 - t, q = Math.max(1e-4, 1 - u ** 4);
+    const slope = Math.atan(u ** 3 / q ** .75);          // surface tilt
+    const bend = depth > 0 ? Math.tan(slope - Math.asin(Math.sin(slope) / 1.5)) : 0; // glass index 1.5
+    const k = Math.min(1, bend / .9);
+    const zoom = depth > 0 ? mag : 0;                    // gentle magnification
+    img.data.set([128 - (dx / len * k + (px - w / 2) / (w / 2) * zoom) * 127,
+                  128 - (dy / len * k + dy / R * zoom) * 127, 128, 255].map(v => Math.max(0, Math.min(255, v))), (y * w + x) * 4);
+  }
+  ctx.putImageData(img, 0, 0);
+  const pass = (ch, s, row) => `<feDisplacementMap in="SourceGraphic" in2="map" scale="${s}" xChannelSelector="R" yChannelSelector="G"/><feColorMatrix values="${row}" result="${ch}"/>`;
+  document.getElementById(id)?.remove();
+  document.getElementById('defs').insertAdjacentHTML('beforeend', `<filter id="${id}" x="0" y="0" width="${w}" height="${h}" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+    <feImage href="${c.toDataURL()}" x="0" y="0" width="${w}" height="${h}" result="map"/>
+    ${pass('r', scale * 1.1, '1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0')}
+    ${pass('g', scale, '0 0 0 0 0 0 1 0 0 0 0 0 0 0 0 0 0 0 1 0')}
+    ${pass('b', scale * .9, '0 0 0 0 0 0 0 0 0 0 0 0 1 0 0 0 0 0 1 0')}
+    <feBlend in="r" in2="g" mode="screen"/><feBlend in2="b" mode="screen"/>
+  </filter>`);
+}
+// SVG backdrop filters work in Chromium only
+const chromium = !!navigator.userAgentData;
+makeGlass('glass', 52, 52, 16, 22, .3);
+if (chromium) lens.classList.add('refract');
+
+function place() {
+  const date = new Date();
+  const el = grid.querySelector(`[data-d="${date.toDateString()}"]`);
+  // Fade out where it is when the date isn't in the month on screen
+  if (!el || date.getMonth() !== view.getMonth()) return lens.classList.add('hide');
+  const hidden = lens.classList.contains('hide');
+  if (hidden) lens.style.transition = 'none';
+  lens.style.translate = `${el.offsetLeft + el.offsetWidth / 2 - 26}px ${el.offsetTop + el.offsetHeight / 2 - 26}px`;
+  if (hidden) { void lens.offsetWidth; lens.style.transition = ''; lens.classList.remove('hide'); }
+}
+function draw(slide) {
+  if (slide !== undefined && grid.children.length && !matchMedia('(prefers-reduced-motion:reduce)').matches) {
+    const old = grid.cloneNode(true), timing = {duration:600, easing:'cubic-bezier(.22,1,.36,1)'};
+    document.querySelector('.ghost')?.remove();
+    old.removeAttribute('id'); old.classList.add('ghost'); grid.after(old);
+    old.animate([{opacity:1, translate:'0'}, {opacity:0, translate:`${-slide}px`, filter:'blur(6px)'}], {...timing, duration:380, fill:'forwards'}).onfinish = () => old.remove();
+    grid.animate([{opacity:0, translate:`${slide}px`, filter:'blur(6px)'}, {opacity:1, translate:'0', filter:'blur(0)'}], timing);
+  }
+  const y = view.getFullYear(), m = view.getMonth(), today = new Date().toDateString();
+  $('title').textContent = view.toLocaleDateString('en-US', {month:'long', year:'numeric'});
+  let html = [...'SMTWTFS'].map(d => `<span class="dow">${d}</span>`).join('');
+  const start = 1 - new Date(y, m, 1).getDay();
+  for (let i = 0; i < 42; i++) {
+    const d = new Date(y, m, start + i), key = d.toDateString();
+    const cls = d.getMonth() !== m ? 'other' : key === today ? 'today' : d.getDay() % 6 === 0 ? 'weekend' : '';
+    html += `<span class="${cls}" data-d="${key}">${d.getDate()}</span>`;
+  }
+  grid.innerHTML = html;
+  place();
+}
+const home = () => { view = new Date(); view.setDate(1); draw(0); };
+const move = n => { view.setMonth(view.getMonth() + n); draw(n * 30); };
+$('prev').onclick = () => { wrap.classList.remove('open'); move(-1); };
+$('next').onclick = () => { wrap.classList.remove('open'); move(1); };
+// Month and year wheels
+const wrap = document.querySelector('.wrap'), months = $('months'), years = $('years'), FIRST = 1900;
+// Months repeat so the wheel has no start or end
+const MID = 240;
+months.innerHTML = Array.from({length:492}, (_, i) => `<div>${new Date(2000, i % 12).toLocaleDateString('en-US', {month:'long'})}</div>`).join('');
+years.innerHTML = Array.from({length:201}, (_, i) => `<div>${FIRST + i}</div>`).join('');
+const index = col => Math.max(0, Math.min(col.children.length - 1, Math.round(col.scrollTop / 34)));
+function curve(col) {
+  const mid = col.scrollTop / 34;
+  for (let i = Math.max(0, Math.floor(mid) - 8); i < Math.min(col.children.length, mid + 9); i++) {
+    const off = Math.max(-4, Math.min(4, i - mid));
+    col.children[i].style.transform = `perspective(300px) rotateX(${-off * 20}deg)`;
+    col.children[i].style.filter = `blur(${Math.max(0, Math.abs(off) - .6) * .9}px)`;
+  }
+}
+// Once the month wheel rests, jump back to the middle copy (looks identical)
+let rest;
+const recentre = () => { months.scrollTop = (MID + index(months) % 12) * 34; curve(months); };
+[months, years].forEach(col => {
+  col.onscroll = () => {
+    curve(col);
+    if (col === months) { clearTimeout(rest); rest = setTimeout(recentre, 250); }
+    if (!wrap.classList.contains('open')) return;
+    view = new Date(FIRST + index(years), index(months) % 12, 1);
+    draw();
+  };
+  // One swipe or flick moves at most LIMIT rows
+  const LIMIT = 5, max = () => (col.children.length - 1) * 34;
+  let drag = null, wheelAt = 0;
+  const go = row => col.scrollTo({top:Math.max(0, Math.min(max(), row * 34)), behavior:'smooth'});
+  col.onpointerdown = e => {
+    col.setPointerCapture(e.pointerId); clearTimeout(rest);
+    col.scrollTo({top:col.scrollTop});
+    drag = {y:e.clientY, top:col.scrollTop, row:index(col), lastY:e.clientY, at:e.timeStamp, v:0, moved:false};
+  };
+  col.onpointermove = e => {
+    if (!drag) return;
+    const d = drag.y - e.clientY, cap = LIMIT * 34;
+    drag.v = (drag.lastY - e.clientY) / Math.max(1, e.timeStamp - drag.at);
+    drag.lastY = e.clientY; drag.at = e.timeStamp;
+    if (Math.abs(d) > 5) drag.moved = true;
+    col.scrollTop = drag.top + Math.max(-cap, Math.min(cap, d));
+  };
+  col.onpointerup = col.onpointercancel = e => {
+    if (!drag) return;
+    const {row, v, moved, at} = drag; drag = null;
+    if (!moved) {
+      const i = [...col.children].indexOf(document.elementFromPoint(e.clientX, e.clientY));
+      return go(i >= 0 ? i : row);
+    }
+    const flick = e.timeStamp - at < 80 ? v * 120 : 0;
+    const target = Math.round((col.scrollTop + flick) / 34);
+    go(Math.max(row - LIMIT, Math.min(row + LIMIT, target)));
+  };
+  col.addEventListener('wheel', e => {
+    e.preventDefault();
+    if (e.timeStamp - wheelAt < 110 || !e.deltaY) return;
+    wheelAt = e.timeStamp; go(index(col) + Math.sign(e.deltaY));
+  }, {passive:false});
+});
+$('title').onclick = () => {
+  if (wrap.classList.contains('open')) return wrap.classList.remove('open');
+  months.scrollTop = (MID + view.getMonth()) * 34;
+  [...years.children].forEach((el, i) => el.classList.toggle('now', FIRST + i === new Date().getFullYear()));
+  years.scrollTop = (view.getFullYear() - FIRST) * 34;
+  curve(months); curve(years);
+  wrap.classList.add('open');
+  sizeBand();
+};
+function sizeBand() {
+  const band = $('band');
+  if (!chromium || !band.offsetWidth) return;
+  makeGlass('bandGlass', band.offsetWidth, band.offsetHeight, 15, 30);
+  band.classList.add('refract');
+}
+addEventListener('resize', sizeBand);
+addEventListener('resize', place);
+document.fonts.ready.then(place);
+home();
+setInterval(() => draw(), 15000);
+document.onvisibilitychange = () => document.hidden || draw();
+</script>
+</body>
+</html>
