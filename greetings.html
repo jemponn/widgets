@@ -26,7 +26,7 @@
       color: var(--text);
       font-family: "DM Sans", sans-serif;
       display: block;
-      padding: 22vh 7.5vw 56px;
+      padding: 34px 7.5vw 28px;
       overflow-x: hidden;
       overflow-y: auto;
     }
@@ -39,7 +39,7 @@
       margin-bottom: 14px;
     }
     .greeting {
-      margin: 0 0 44px;
+      margin: 0 0 25px;
       font-size: clamp(27px, 5vw, 42px);
       line-height: 1.12;
       letter-spacing: -1.4px;
@@ -53,7 +53,7 @@
       font-weight: 700;
       padding: 2px 17px 4px;
       margin-left: 4px;
-      margin-bottom: 10px;
+      margin-bottom: 6px;
     }
     .quote-wrap {
       position: relative;
@@ -72,16 +72,18 @@
     }
     .quote-mark.open { top: -13px; left: 4px; }
     .quote-mark.close {
-      position: static;
+      position: absolute;
+      right: 2px;
+      bottom: -11px;
       display: block;
       text-align: right;
-      font-size: 42px;
+      font-size: 38px;
       line-height: .7;
-      margin: 10px 5px 0 0;
+      margin: 0;
     }
     blockquote {
       margin: 0;
-      padding: 0 36px 0 55px;
+      padding: 0 28px 0 44px;
       font-size: 30px;
       line-height: 1.3;
       letter-spacing: -0.55px;
@@ -94,14 +96,14 @@
       overflow: visible;
     }
     .author {
-      margin: 7px 0 0 55px;
+      margin: 5px 0 0 44px;
       color: var(--muted);
       font-size: 17px;
       font-weight: 300;
       letter-spacing: -.4px;
     }
     .credit {
-      margin: 28px 0 0 25px;
+      margin: 16px 0 0 44px;
       color: var(--muted);
       font-size: 11px;
     }
@@ -119,10 +121,10 @@
       }
     }
     @media (max-width: 480px) {
-      body { padding: 22vh 7.5vw 48px; }
-      .greeting { margin-bottom: 38px; }
+      body { padding: 30px 7.5vw 24px; }
+      .greeting { margin-bottom: 24px; }
       blockquote { font-size: 27px; line-height: 1.3; letter-spacing: -0.4px; padding-left: 44px; padding-right: 28px; }
-      .quote-mark.close { font-size: 36px; margin-top: 7px; }
+      .quote-mark.close { font-size: 34px; bottom: -9px; }
       .author { margin: 6px 0 0 44px; font-size: 15px; }
     }
   </style>
@@ -139,7 +141,7 @@
       <span class="quote-mark close">”</span>
     </section>
     <p class="author" id="author">— fetching quote</p>
-    <p class="credit">Quotes provided by <a href="https://dummyjson.com/docs/quotes" target="_blank" rel="noopener">DummyJSON</a></p>
+    <p class="credit">Quotes provided by <a href="https://github.com/mohamadayash22/real-inspire" target="_blank" rel="noopener">Real Inspire</a></p>
     <p class="status" id="status"></p>
   </main>
 
@@ -172,24 +174,27 @@
       const statusEl = document.getElementById("status");
 
       try {
-        const response = await fetch("https://dummyjson.com/quotes/random", {
-          cache: "no-store"
-        });
+        const response = await fetch(
+          "https://api.realinspire.live/v1/quotes/random?limit=1&maxLength=60",
+          { cache: "no-store" }
+        );
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
 
         const data = await response.json();
-        if (!data?.quote || !data?.author) {
-          throw new Error("Unexpected API response");
+        const item = Array.isArray(data) ? data[0] : null;
+
+        if (!item?.content || !item?.author) {
+          throw new Error("No matching quote returned by Real Inspire API");
         }
 
-        quoteEl.textContent = data.quote;
-        authorEl.textContent = `— ${data.author}`;
+        quoteEl.textContent = item.content;
+        authorEl.textContent = `— ${item.author}`;
         statusEl.textContent = "";
       } catch (error) {
         quoteEl.textContent = "A little thought for today.";
         authorEl.textContent = "— quote unavailable";
-        statusEl.textContent = "Could not fetch a quote. Please check your connection.";
-        console.error("Quote fetch failed:", error);
+        statusEl.textContent = "Quote unavailable. Check your connection and reload.";
+        console.error("Real Inspire fetch failed:", error);
       }
     }
     updateDateAndGreeting();
