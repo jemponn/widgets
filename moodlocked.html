@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mood and new entry</title>
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box;margin:0;padding:0}
+body{height:100vh;overflow:hidden;display:grid;place-content:center;grid-template-columns:min(100%,420px);justify-content:center;gap:min(14px,4vh);padding:10px;background:#191919;color:#eee;font-family:-apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif;text-align:center;-webkit-tap-highlight-color:transparent}
+button,input,a.glass{font:inherit;color:inherit;border:0;background:rgba(255,255,255,.06);box-shadow:inset 1.5px 1.5px 1px -.5px rgba(255,255,255,.7),inset -1.5px -1.5px 1px -.5px rgba(255,255,255,.35),inset 0 0 10px rgba(255,255,255,.08)}
+button{cursor:pointer;transition:background .4s,box-shadow .4s}
+h1{font-size:15px;font-weight:600;color:#aaa}
+#moods{display:flex;justify-content:space-between}
+#moods button{width:min(58px,17vw);aspect-ratio:1;border-radius:50%;font-size:min(26px,7.5vw)}
+#moods button.on{background:color-mix(in srgb,var(--c) 30%,transparent);box-shadow:inset 1.5px 1.5px 1px -.5px #fff9,inset 0 0 12px var(--c),0 0 18px var(--c)}
+#new,input,a.glass{height:42px;border-radius:21px}
+#new{font-weight:600}
+input{width:100%;padding:0 18px;text-align:center;outline:none}
+a.glass{display:grid;place-items:center;text-decoration:none}
+#note{font-size:13px;color:#aaa;min-height:1.3em}
+[hidden]{display:none!important}
+button:disabled{opacity:.5}
+.jelly{animation:jelly .9s ease-out}
+@keyframes jelly{0%{scale:1}18%{scale:1.25 .78}36%{scale:.86 1.14}55%{scale:1.08 .94}74%{scale:.97 1.02}100%{scale:1}}
+@media (prefers-reduced-motion:reduce){.jelly{animation:none}}
+</style>
+</head>
+<body>
+<h1>how was today?</h1>
+<div id="moods"></div>
+<input id="pass" type="password" placeholder="passcode" autocomplete="current-password">
+<button id="new">✎ New entry</button>
+<a id="open" class="glass" target="_blank" rel="noopener" hidden>Open today's entry ↗</a>
+<p id="note" role="status"></p>
+<script>
+const WORKER = 'https://journaler.jemmpon19-c64.workers.dev';
+const $ = id => document.getElementById(id);
+const moods = [['Great','🤩','#ffd454'],['Good','😊','#6fd68a'],['Okay','😐','#6fb6ff'],['Rough','😔','#b08cff'],['Awful','😫','#ff7a7a']];
+let busy = false;
+
+// The passcode is remembered on this device after it works once
+try { $('pass').value = localStorage.getItem('journal-pass') || ''; } catch {}
+$('pass').hidden = !!$('pass').value;
+
+for (const [name, face, color] of moods) {
+  const b = document.createElement('button');
+  b.textContent = face; b.title = name; b.ariaLabel = name; b.dataset.mood = name;
+  b.style.setProperty('--c', color);
+  b.onclick = () => { jelly(b); send('mood', name); };
+  $('moods').append(b);
+}
+function jelly(el) { el.classList.remove('jelly'); void el.offsetWidth; el.classList.add('jelly'); }
+function today() {
+  const d = new Date(), two = n => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}`;
+}
+const buttons = () => document.querySelectorAll('button');
+
+async function send(action, mood) {
+  if (busy) return;
+  const pass = $('pass').value;
+  if (!pass) { $('pass').hidden = false; $('pass').focus(); $('note').textContent = 'Type your passcode first'; return; }
+  busy = true; buttons().forEach(b => b.disabled = true);
+  $('note').textContent = action === 'get' ? '' : 'Saving…';
+  try {
+    const res = await fetch(WORKER, {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json', 'X-Passcode': pass},
+      body: JSON.stringify({action, mood, date: today()})
+    });
+    const data = await res.json();
+    if (res.status === 401) {
+      try { localStorage.removeItem('journal-pass'); } catch {}
+      $('pass').value = ''; $('pass').hidden = false;
+    }
+    if (!res.ok) throw new Error(data.error);
+    try { localStorage.setItem('journal-pass', pass); } catch {}
+    $('pass').hidden = true;
+    buttons().forEach(b => b.classList.toggle('on', b.dataset.mood === data.mood));
+    if (data.url) { $('open').href = data.url; $('open').hidden = false; }
+    $('note').textContent = action === 'get' ? '' : data.created ? 'Entry created ✨' : mood ? 'Mood saved' : 'Today already has an entry';
+  } catch (e) {
+    $('note').textContent = e.message || 'Could not reach the Worker';
+  }
+  busy = false; buttons().forEach(b => b.disabled = false);
+}
+$('new').onclick = () => { jelly($('new')); send('new'); };
+$('pass').onkeydown = e => { if (e.key === 'Enter') send('get'); };
+if ($('pass').value) send('get');
+</script>
+</body>
+</html>
