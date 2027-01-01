@@ -1,204 +1,83 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#191919" />
-  <title>Daily — Home</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-  <style>
-    :root {
-      color-scheme: light dark;
-      --page: #191919;
-      --surface: #202020;
-      --text: #F0EFED;
-      --muted: #ADA9A3;
-      --tag-bg: #F0EFED;
-      --tag-text: #191919;
-    }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      min-height: 100svh;
-      background: var(--page);
-      color: var(--text);
-      font-family: "DM Sans", sans-serif;
-      display: block;
-      padding: 34px 7.5vw 28px;
-      overflow-x: hidden;
-      overflow-y: auto;
-    }
-    main { width: min(100%, 720px); margin: 0 auto; }
-    .date {
-      color: var(--muted);
-      font-size: clamp(18px, 3.3vw, 27px);
-      font-weight: 300;
-      letter-spacing: -0.7px;
-      margin-bottom: 14px;
-    }
-    .greeting {
-      margin: 0 0 25px;
-      font-size: clamp(27px, 5vw, 42px);
-      line-height: 1.12;
-      letter-spacing: -1.4px;
-      font-weight: 800;
-    }
-    .tag {
-      display: inline-block;
-      background: var(--tag-bg);
-      color: var(--tag-text);
-      font-size: clamp(17px, 3.3vw, 27px);
-      font-weight: 700;
-      padding: 2px 17px 4px;
-      margin-left: 4px;
-      margin-bottom: 6px;
-    }
-    .quote-wrap {
-      position: relative;
-      padding: 0 4px;
-      width: 100%;
-      height: auto;
-      min-height: 0;
-      overflow: visible;
-    }
-    .quote-mark {
-      position: absolute;
-      font-family: Georgia, serif;
-      font-size: clamp(54px, 9vw, 82px);
-      line-height: 1;
-      font-weight: bold;
-    }
-    .quote-mark.open { top: -13px; left: 4px; }
-    .quote-mark.close {
-      position: absolute;
-      right: 2px;
-      bottom: -11px;
-      display: block;
-      text-align: right;
-      font-size: 38px;
-      line-height: .7;
-      margin: 0;
-    }
-    blockquote {
-      margin: 0;
-      padding: 0 28px 0 44px;
-      font-size: 30px;
-      line-height: 1.3;
-      letter-spacing: -0.55px;
-      font-weight: 800;
-      overflow-wrap: break-word;
-      word-break: normal;
-      white-space: normal;
-      height: auto;
-      max-height: none;
-      overflow: visible;
-    }
-    .author {
-      margin: 5px 0 0 44px;
-      color: var(--muted);
-      font-size: 17px;
-      font-weight: 300;
-      letter-spacing: -.4px;
-    }
-    .credit {
-      margin: 16px 0 0 44px;
-      color: var(--muted);
-      font-size: 11px;
-    }
-    .credit a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
-    .status { color: var(--muted); font-size: 13px; margin: 18px 0 0 25px; }
-
-    @media (prefers-color-scheme: light) {
-      :root {
-        --page: #FFFFFF;
-        --surface: #F7F6F3;
-        --text: #37352F;
-        --muted: #787774;
-        --tag-bg: #F1F1EF;
-        --tag-text: #37352F;
-      }
-    }
-    @media (max-width: 480px) {
-      body { padding: 30px 7.5vw 24px; }
-      .greeting { margin-bottom: 24px; }
-      blockquote { font-size: 27px; line-height: 1.3; letter-spacing: -0.4px; padding-left: 44px; padding-right: 28px; }
-      .quote-mark.close { font-size: 34px; bottom: -9px; }
-      .author { margin: 6px 0 0 44px; font-size: 15px; }
-    }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Greeting</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box;margin:0;padding:0}
+body{height:100vh;overflow:hidden;background:#191919;color:#f5f5f5;font-family:"DM Sans",system-ui,sans-serif}
+main{height:100%;display:flex;flex-direction:column;justify-content:center;padding:1.2em 1.5em;font-size:16px}
+#date{color:#aaa;font-size:1.05em}
+h1{font-size:1.65em;letter-spacing:-.02em;margin:.25em 0 .9em}
+.tag{align-self:flex-start;background:#f5f5f5;color:#111;font-weight:700;padding:.3em 1em}
+figure{position:relative;padding:.5em 2.4em 0 2.6em;cursor:pointer;transition:opacity .4s}
+figure.load{opacity:.25}
+figure::before,figure::after{content:"”";position:absolute;font:700 3.6em/1 Georgia,serif}
+figure::before{left:0;top:0}
+figure::after{right:0;bottom:-.35em}
+blockquote{font-size:1.35em;font-weight:700;line-height:1.3}
+figcaption{color:#aaa;font-size:.85em;margin-top:.4em}
+</style>
 </head>
 <body>
-  <main>
-    <div class="date" id="date">loading date...</div>
-    <h1 class="greeting" id="greeting">good afternoon, geo.</h1>
+<main id="box">
+  <p id="date"></p>
+  <h1 id="hello"></h1>
+  <p class="tag">quote of the moment</p>
+  <figure id="card" title="Tap for a new quote">
+    <blockquote id="text">…</blockquote>
+    <figcaption id="who"></figcaption>
+  </figure>
+</main>
+<script>
+const NAME = 'geo';   // change your name here
+const $ = id => document.getElementById(id);
 
-    <div class="tag">quote of the moment</div>
-    <section class="quote-wrap" aria-live="polite">
-      <span class="quote-mark open">”</span>
-      <blockquote id="quote">Loading</blockquote>
-      <span class="quote-mark close">”</span>
-    </section>
-    <p class="author" id="author">— fetching quote</p>
-    <p class="credit">Quotes provided by <a href="https://github.com/mohamadayash22/real-inspire" target="_blank" rel="noopener">Real Inspire</a></p>
-    <p class="status" id="status"></p>
-  </main>
-
-  <script>
-    // Change this to the name you want displayed.
-    const displayName = "geo";
-
-    function updateDateAndGreeting() {
-      const now = new Date();
-      const dateText = new Intl.DateTimeFormat("en-US", {
-        weekday: "long", month: "long", day: "numeric", year: "numeric"
-      }).format(now);
-      document.getElementById("date").textContent = dateText;
-
-      const hour = now.getHours();
-      let greeting = "good evening";
-      if (hour >= 5 && hour < 11) greeting = "good morning";
-      else if (hour >= 11 && hour < 15) greeting = "good noon";
-      else if (hour >= 15 && hour < 18) greeting = "good afternoon";
-      else if (hour >= 18 && hour < 22) greeting = "good evening";
-      else greeting = "good night";
-
-      document.getElementById("greeting").textContent =
-        `${greeting}, ${displayName}.`;
-    }
-
-    async function fetchDailyQuote() {
-      const quoteEl = document.getElementById("quote");
-      const authorEl = document.getElementById("author");
-      const statusEl = document.getElementById("status");
-
-      try {
-        const response = await fetch(
-          "https://api.realinspire.live/v1/quotes/random?limit=1&maxLength=60",
-          { cache: "no-store" }
-        );
-        if (!response.ok) throw new Error(`HTTP ${response.status}`);
-
-        const data = await response.json();
-        const item = Array.isArray(data) ? data[0] : null;
-
-        if (!item?.content || !item?.author) {
-          throw new Error("No matching quote returned by Real Inspire API");
-        }
-
-        quoteEl.textContent = item.content;
-        authorEl.textContent = `— ${item.author}`;
-        statusEl.textContent = "";
-      } catch (error) {
-        quoteEl.textContent = "A little thought for today.";
-        authorEl.textContent = "— quote unavailable";
-        statusEl.textContent = "Quote unavailable. Check your connection and reload.";
-        console.error("Real Inspire fetch failed:", error);
-      }
-    }
-    updateDateAndGreeting();
-    fetchDailyQuote();
-  </script>
+// Shrink the text until everything fits inside the Notion block
+function fit() {
+  const box = $('box');
+  let size = Math.min(20, innerWidth / 20);
+  box.style.fontSize = size + 'px';
+  while (box.scrollHeight > box.clientHeight && size > 8) box.style.fontSize = (size -= .5) + 'px';
+}
+function clock() {
+  const now = new Date(), h = now.getHours();
+  const part = h >= 5 && h < 11 ? 'morning' : h >= 11 && h < 15 ? 'noon' : h >= 15 && h < 18 ? 'afternoon' : h >= 18 && h < 22 ? 'evening' : 'night';
+  $('date').textContent = now.toLocaleDateString('en-US', {weekday:'long', month:'long', day:'numeric', year:'numeric'});
+  $('hello').textContent = `good ${part}, ${NAME}.`;
+}
+function show(q) {
+  $('text').textContent = q.text;
+  $('who').textContent = '— ' + q.author;
+  fit();
+}
+let busy = false;
+async function quote() {
+  if (busy) return;
+  busy = true; $('card').classList.add('load');
+  try {
+    const res = await fetch('https://randomapi.dev/api/quotes?count=1&maxLength=100', {cache:'no-store'});
+    if (!res.ok) throw new Error(res.status);
+    const q = (await res.json()).data[0];
+    show(q);
+    try { localStorage.setItem('quote', JSON.stringify(q)); } catch {}
+  } catch {
+    // Offline: keep the last quote, or use a proverb
+    let q = {text:'A friend in need is a friend indeed.', author:'English proverb'};
+    try { q = JSON.parse(localStorage.getItem('quote')) || q; } catch {}
+    show(q);
+  }
+  busy = false; $('card').classList.remove('load');
+}
+$('card').onclick = quote;
+addEventListener('resize', fit);
+document.fonts.ready.then(fit);
+clock(); fit(); quote();
+setInterval(clock, 30000);
+setInterval(quote, 10 * 60000);
+</script>
 </body>
 </html>
